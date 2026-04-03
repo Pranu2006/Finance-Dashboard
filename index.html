@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finance Dashboard UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="brand"><span>FINANCE</span> DASH</div>
+        <nav>
+          <a href="#" class="nav-link active" onclick="switchTab(event, 'overview')">Overview</a>
+          <a href="#" class="nav-link" onclick="switchTab(event, 'transactions')">Transactions</a>
+          <a href="#" class="nav-link" onclick="switchTab(event, 'analytics')">Analytics</a>
+          <a href="#" class="nav-link" onclick="switchTab(event, 'budgets')">Budgets</a>
+          <a href="#" class="nav-link" onclick="switchTab(event, 'settings')">Settings</a>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>Finance Dashboard</h1>
+            <p>Real-time performance, all accounts in one place</p>
+          </div>
+          <div class="header-actions">
+            <div class="role-selector">
+              <label for="roleSelect">Role:</label>
+              <select id="roleSelect" onchange="changeRole(this.value)">
+                <option value="admin">Admin</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openAddTransaction()" id="addTxnBtn">+ Add Transaction</button>
+            <button class="btn btn-secondary" onclick="exportData()">Export CSV</button>
+          </div>
+          <div class="profile">
+            <span class="status"></span>
+            <div>Pranathi</div>
+          </div>
+        </header>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+
+        <section class="hero-cards">
+          <article class="card">
+            <h3>Total Balance</h3>
+            <p class="value">₹56,00,000</p>
+            <small>+4.2% this month</small>
+            <button class="card-btn" onclick="viewBalance()">View Details →</button>
+          </article>
+          <article class="card">
+            <h3>Monthly Income</h3>
+            <p class="value">₹11,85,000</p>
+            <small>+8.1% vs last month</small>
+            <button class="card-btn" onclick="viewIncome()">View Source →</button>
+          </article>
+          <article class="card">
+            <h3>Expenses</h3>
+            <p class="value">₹7,24,000</p>
+            <small>-2.5% vs last month</small>
+            <button class="card-btn" onclick="viewExpenses()">Analyze →</button>
+          </article>
+          <article class="card">
+            <h3>Savings Rate</h3>
+            <p class="value">38%</p>
+            <small>Goal: 40%</small>
+            <button class="card-btn" onclick="editGoal()">Edit Goal →</button>
+          </article>
+        </section>
+
+        <section class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Revenue vs Expenses</div>
+            <canvas id="revenueChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Spending Category</div>
+            <canvas id="categoryChart"></canvas>
+          </div>
+          <div class="table-card">
+            <div class="chart-title">Recent Transactions</div>
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Mar 31</td><td>Payroll deposit</td><td>Income</td><td class="positive">+₹4,65,000</td><td><button class="action-btn" onclick="editTransaction(this)">Edit</button></td></tr>
+                <tr><td>Mar 30</td><td>Office rent</td><td>Rent</td><td class="negative">-₹1,91,000</td><td><button class="action-btn" onclick="deleteTransaction(this)">Delete</button></td></tr>
+                <tr><td>Mar 28</td><td>Amazon purchase</td><td>Shopping</td><td class="negative">-₹14,330</td><td><button class="action-btn" onclick="editTransaction(this)">Edit</button></td></tr>
+                <tr><td>Mar 25</td><td>Utilities</td><td>Utilities</td><td class="negative">-₹22,270</td><td><button class="action-btn" onclick="editTransaction(this)">Edit</button></td></tr>
+                <tr><td>Mar 22</td><td>Freelance payout</td><td>Income</td><td class="positive">+₹1,49,400</td><td><button class="action-btn" onclick="deleteTransaction(this)">Delete</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="progress-card">
+            <div class="chart-title">Savings Progress</div>
+            <div class="progress-info">
+              <div>₹35,00,000 / ₹42,00,000</div>
+              <div>84%</div>
+            </div>
+            <div class="progress-bar"><div style="width:84%"></div></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Transactions Tab -->
+      <div id="transactions" class="tab-content">
+        <div style="padding:20px; background:var(--surface); border-radius:16px; margin-bottom:20px;">
+          <h2 style="margin-top:0;">All Transactions</h2>
+          
+          <!-- Filters and Search -->
+          <div class="filters-section" style="display:flex; gap:15px; margin-bottom:20px; flex-wrap:wrap;">
+            <div class="filter-group">
+              <label style="color:var(--text-2); font-size:.9rem; margin-right:8px;">Search:</label>
+              <input type="text" id="searchInput" placeholder="Search transactions..." onkeyup="filterTransactions()" style="padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.1); background:var(--surface-2); color:#fff; font-family:inherit;">
+            </div>
+            <div class="filter-group">
+              <label style="color:var(--text-2); font-size:.9rem; margin-right:8px;">Category:</label>
+              <select id="categoryFilter" onchange="filterTransactions()" style="padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.1); background:var(--surface-2); color:#fff; font-family:inherit;">
+                <option value="">All Categories</option>
+                <option value="Income">Income</option>
+                <option value="Food">Food</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Rent">Rent</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Transport">Transport</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label style="color:var(--text-2); font-size:.9rem; margin-right:8px;">Type:</label>
+              <select id="typeFilter" onchange="filterTransactions()" style="padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.1); background:var(--surface-2); color:#fff; font-family:inherit;">
+                <option value="">All Types</option>
+                <option value="Income">Income</option>
+                <option value="Expense">Expense</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label style="color:var(--text-2); font-size:.9rem; margin-right:8px;">Sort by:</label>
+              <select id="sortFilter" onchange="filterTransactions()" style="padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,.1); background:var(--surface-2); color:#fff; font-family:inherit;">
+                <option value="date-desc">Date (Newest)</option>
+                <option value="date-asc">Date (Oldest)</option>
+                <option value="amount-desc">Amount (High to Low)</option>
+                <option value="amount-asc">Amount (Low to High)</option>
+              </select>
+            </div>
+          </div>
+          
+          <table style="width:100%; border-collapse:collapse; font-size:.92rem;">
+            <thead>
+              <tr style="border-bottom:2px solid rgba(255,255,255,.15);">
+                <th style="padding:12px; text-align:left; color:var(--text-2); cursor:pointer;" onclick="sortTransactions('date')">Date ▼</th>
+                <th style="padding:12px; text-align:left; color:var(--text-2); cursor:pointer;" onclick="sortTransactions('description')">Description ▼</th>
+                <th style="padding:12px; text-align:left; color:var(--text-2); cursor:pointer;" onclick="sortTransactions('category')">Category ▼</th>
+                <th style="padding:12px; text-align:left; color:var(--text-2); cursor:pointer;" onclick="sortTransactions('amount')">Amount ▼</th>
+                <th style="padding:12px; text-align:left; color:var(--text-2);">Action</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody">
+              <!-- Transactions will be populated here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analytics Tab -->
+      <div id="analytics" class="tab-content">
+        <div style="background:var(--surface); border-radius:16px; padding:20px;">
+          <h2>Insights & Analytics</h2>
+          
+          <div class="insights-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:20px; margin-top:20px;">
+            <div class="insight-card" style="background:var(--surface-2); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,.1);">
+              <h3 style="margin-top:0; color:#50c7ff;">💰 Highest Spending Category</h3>
+              <p style="font-size:1.5rem; font-weight:700; color:#fff; margin:10px 0;" id="highestCategory">Rent</p>
+              <p style="color:var(--text-2); margin:0;">₹1,91,000 this month</p>
+            </div>
+            
+            <div class="insight-card" style="background:var(--surface-2); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,.1);">
+              <h3 style="margin-top:0; color:#34d399;">📈 Monthly Comparison</h3>
+              <p style="font-size:1.5rem; font-weight:700; color:#fff; margin:10px 0;" id="monthlyComparison">+8.1%</p>
+              <p style="color:var(--text-2); margin:0;">Income increased vs last month</p>
+            </div>
+            
+            <div class="insight-card" style="background:var(--surface-2); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,.1);">
+              <h3 style="margin-top:0; color:#fbbf24;">🎯 Savings Rate</h3>
+              <p style="font-size:1.5rem; font-weight:700; color:#fff; margin:10px 0;" id="savingsRate">38%</p>
+              <p style="color:var(--text-2); margin:0;">Goal: 40% (₹4,61,000 saved)</p>
+            </div>
+            
+            <div class="insight-card" style="background:var(--surface-2); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,.1);">
+              <h3 style="margin-top:0; color:#a855f7;">📊 Average Transaction</h3>
+              <p style="font-size:1.5rem; font-weight:700; color:#fff; margin:10px 0;" id="avgTransaction">₹1,23,000</p>
+              <p style="color:var(--text-2); margin:0;">Per transaction this month</p>
+            </div>
+          </div>
+          
+          <div style="margin-top:30px; background:var(--surface-2); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,.1);">
+            <h3 style="margin-top:0; color:#fff;">💡 Key Observations</h3>
+            <ul style="color:var(--text-2); line-height:1.6;">
+              <li id="observation1">Your income has increased by 8.1% compared to last month</li>
+              <li id="observation2">Rent is your highest expense category at ₹1,91,000</li>
+              <li id="observation3">You're saving 38% of your income, close to your 40% goal</li>
+              <li id="observation4">Most transactions are in the ₹50,000-₹2,00,000 range</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Budgets Tab -->
+      <div id="budgets" class="tab-content">
+        <div style="background:var(--surface); border-radius:16px; padding:20px;">
+          <h2>Budget Planning</h2>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <div style="border-left:4px solid #6366f1; padding:15px;">
+              <h4 style="margin-top:0;">Food & Dining</h4>
+              <p style="color:var(--text-2);">Budget: ₹50,000 | Spent: ₹32,500</p>
+              <div class="progress-bar"><div style="width:65%; background:#6366f1;"></div></div>
+            </div>
+            <div style="border-left:4px solid #22d3ee; padding:15px;">
+              <h4 style="margin-top:0;">Transport</h4>
+              <p style="color:var(--text-2);">Budget: ₹30,000 | Spent: ₹18,300</p>
+              <div class="progress-bar"><div style="width:61%; background:#22d3ee;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="settings" class="tab-content">
+        <div style="background:var(--surface); border-radius:16px; padding:20px;">
+          <h2>Settings</h2>
+          <div style="max-width:500px;">
+            <label style="display:block; margin-bottom:15px; color:var(--text-2);">
+              <input type="checkbox" checked style="margin-right:10px;"/> Email Notifications
+            </label>
+            <label style="display:block; margin-bottom:15px; color:var(--text-2);">
+              <input type="checkbox" checked style="margin-right:10px;"/> Weekly Reports
+            </label>
+            <label style="display:block; margin-bottom:20px; color:var(--text-2);">
+              <input type="checkbox" style="margin-right:10px;"/> Dark Mode
+            </label>
+            <button class="btn btn-primary" style="width:200px;">Save Settings</button>
+          </div>
+        </div>
+      </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal for Add Transaction -->
+    <div id="transactionModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeAddTransaction()">&times;</span>
+        <h2>Add New Transaction</h2>
+        <form>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="txnDate" required />
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="txnDesc" placeholder="e.g., Grocery shopping" required />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="txnCategory" required>
+              <option>Select Category</option>
+              <option>Income</option>
+              <option>Food</option>
+              <option>Shopping</option>
+              <option>Rent</option>
+              <option>Utilities</option>
+              <option>Transport</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" id="txnAmount" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="txnType" required>
+              <option>Income</option>
+              <option>Expense</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeAddTransaction()">Cancel</button>
+            <button type="submit" class="btn btn-primary" onclick="saveTransaction(event)">Add Transaction</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      // Initialize tables on page load
+      renderOverviewTable();
+      renderTransactionTable();
+    </script>
+  </body>
+</html>
